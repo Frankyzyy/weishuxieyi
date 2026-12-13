@@ -23,7 +23,7 @@ $('traits').innerHTML=[core,extra].map((arr,i)=>`<select aria-label="${i?'附加
 function reset(n=''){
  tier=0;tiers();$('q').value='';$('f0').value=core.includes(n)?n:'';$('f1').value=extra.includes(n)?n:'';roster()
 }
-function match(a,q){return [a.name,...a.tags].join(' ').toLowerCase().includes(q.trim().toLowerCase())}
+function match(a,q){return [a.name,...a.tags].join(' ').toLowerCase().includes(q.trim().replaceAll('维什黛尔','维什戴尔').toLowerCase())}
 function roster(keep=false){
  const list=pool().filter(a=>(!tier||a.tier===tier)&&match(a,$('q').value)&&['f0','f1'].every(f=>!$(f).value||a.tags.includes($(f).value))&&(!$('hide').checked||!banned(a)))
  $('total').textContent=list.length+' / '+pool().length
@@ -112,11 +112,11 @@ function toolbar(){
  const ids=Object.keys(state.support).map(Number)
  $('carry').textContent='我的助战 · '+ids.length
  $('summary').innerHTML=ids.map(id=>`<button class="mini ${banned(db[id])?'blocked':''}" onclick="pick(${id})">${state.team.includes(id)?'✓ ':''}${db[id].name}</button>`).join('')||'设置本局携带干员' 
- const picks=routes.map((b,i)=>({b,i,bad:conflict(b).length})).sort((x,y)=>x.bad-y.bad||Number(y.i>=16)-Number(x.i>=16))
- const types=['精选','锏核心','空弦核心','历史更新','全部']
- const visible=picks.filter(({b,i})=>[i>=16||i===11||i===10,[12,16,17].includes(i),[0,14,18,19].includes(i),i<currentId,true][view])
+ const picks=routes.map((b,i)=>({b,i,bad:conflict(b).length})).sort((x,y)=>x.bad-y.bad||Number(y.i>=wisadelStart)-Number(x.i>=wisadelStart)||Number(y.i>=16)-Number(x.i>=16))
+ const types=['精选','维什戴尔','锏核心','空弦核心','历史更新','全部']
+ const visible=picks.filter(({b,i})=>[i>=16||i===11||i===10,b.carry==='维什戴尔',[12,16,17].includes(i),[0,14,18,19].includes(i),i<currentId,true][view])
  $('routeTabs').innerHTML=types.map((t,i)=>`<button class="${i===view?'chosen':''}" onclick="view=${i};toolbar()">${t}</button>`).join('')
- $('featured').innerHTML=visible.map(({b,i,bad})=>`<button onclick="guides(${i})"><img alt="" src="${asset(findOp(b.kit[0].split(' ')[0]).iconPath)}"><span><b>${b.title}</b><small class="${bad?'red':''}">${bad?'有禁选冲突':b.model?'机制推演 · 未核实视频':b.date?b.date+' · '+(b.variant?'衍生配队':b.carry?'自选 Ⅴ 阶':'查看运营'):'12.05 · 森空岛 167 条评论'}</small></span></button>`).join('')
+ $('featured').innerHTML=visible.map(({b,i,bad})=>`<button onclick="guides(${i})"><img alt="" src="${asset(findOp(b.kit[0].split(' ')[0]).iconPath)}"><span><b>${b.title}</b><small class="${bad?'red':''}">${bad?'有禁选冲突':b.model?'机制推演 · 未核实视频':b.date?b.date+' · '+(b.variant?'衍生配队':b.carry?'自选 '+roman[b.carryTier||5]+' 阶':'查看运营'):'12.05 · 森空岛 167 条评论'}</small></span></button>`).join('')
  let b=routes[state.guide]
  $('route').innerHTML=b?`<p><button style="float:right" onclick="guides(${state.guide})">查看路线</button><b>${state.guide<currentId?"历史更新 · ":""}${b.title}</b>　${b.bonds.join(' · ')}<br>${b.tip}</p>`:''
 }
@@ -814,15 +814,50 @@ routes.push(...[
   "variant": true
  }
 ])
+const wisadelStart=routes.length
+routes.push(...[
+ {
+ title:'维什戴尔 · 精灵谢',date:'12.02',author:'猫鱼喵喵喵喵喵喵喵喵',video:'BV1v8kBzsEen',ref:'kjerag-preci',
+ bonds:['谢拉格','精准','灵巧','协防干员'],
+ mid:['空弦','雪猎','初雪','耶拉','佩佩','凛御银灰','阿米娅','Mon3tr'],
+ late:['维什戴尔','魔王','缪尔赛思','佩佩','凛御银灰','空弦','耶拉','承曦格雷伊'],
+ tip:'陈「以己之长」｜适合早出凛御银灰。先用耶拉、初雪和雪猎开谢拉格，空弦朝雪猎。佩佩居中，银灰站她背后，阿米娅对准佩佩，Mon3tr 贴邻。先在道中叠够层数，决战前再上维什戴尔，用不融冰和同构体转谢拉格。缺转职球时保留雪猎，或选下方免转路线。',
+ kit:['维什戴尔 变形同构体','维什戴尔 谢拉格不融冰','空弦 谢拉格不融冰','佩佩 变形同构体','佩佩 谢拉格不融冰','凛御银灰 变形同构体','凛御银灰 精准狙击镜'],promote:['维什戴尔','空弦','佩佩','凛御银灰']
+ },
+ {
+ title:'维什戴尔 · 空弦免转',date:'12.05',author:'bili_在雨中奔跑的帅哥',video:'BV1AJCAzuEcT',ref:'jianlei-fenjue',variant:true,
+ bonds:['精准','远见','灵巧','协防干员','奥术'],
+ mid:['空弦','渡桥','承曦格雷伊','华法琳','云迹','星极'],
+ late:['维什戴尔','空弦','承曦格雷伊','霍尔海雅','逻各斯','华法琳','Mon3tr','阿米娅'],
+ tip:'坚雷｜没有转职球时选这套。空弦和渡桥相向攒远见，华法琳对空弦，承曦格雷伊补精准与灵巧。五本换阿米娅、Mon3tr 辅助叠层，后期逻各斯接替渡桥。维什戴尔和 Mon3tr 开协防，站在能打到三格外目标的高台。她不转职，精准由另外三名干员凑齐。',
+ kit:['维什戴尔 精准狙击镜','维什戴尔 终极维式重锤','空弦 迅捷作战粮'],promote:['维什戴尔','空弦','华法琳']
+ },
+ {
+ title:'维什戴尔 · 洛洛六维',date:'12.10',author:'樱烛花火_Official',video:'BV1t9CjzpEam',ref:'victoria-luoluo',variant:true,
+ bonds:['维多利亚','坚守','灵巧','协防干员'],
+ mid:['云迹','承曦格雷伊','渡桥','空弦','涤火杰西卡','白铁','凯瑟琳'],
+ late:['维什戴尔','涤火杰西卡','白铁','凯瑟琳','水灯心','维娜·维多利亚','塞雷娅','隐德来希'],
+ tip:'洛洛「自发制造」｜五名本家和一套维转。前期靠云迹叠灵巧，四本后给队员分装备，塞雷娅朝涤火杰西卡。维什戴尔用同构体与终极维式重锤获得第六个维多利亚席位，把能频繁开技的本家排在她周围。缺同构体时先用慕斯补六维。',
+ kit:['维什戴尔 变形同构体','维什戴尔 终极维式重锤','白铁 多功能补剂','涤火杰西卡 坚守盾牌','水灯心 精准狙击镜','维娜·维多利亚 伊比利亚骨刺刀','凯瑟琳 佣兵名牌'],promote:['维什戴尔','涤火杰西卡']
+ },
+ {
+ title:'维什戴尔 · 迅捷六叙',date:'12.05',author:'YaCkylove',video:'BV1GKkYziEzw',ref:'siracusa-fenjue',variant:true,
+ bonds:['叙拉古','迅捷','协防干员'],
+ mid:['拉普兰德','复奏','奥斯塔','忍冬','伺夜','陨星'],
+ late:['维什戴尔','贝洛内','斥罪','忍冬','铃兰','荒芜拉普兰德','W','缪尔赛思'],
+ tip:'贾维｜二本用复奏和奥斯塔刷牌，升本后留忍冬，铃兰面向忍冬。W 负责叠迅捷，注意她和自选维什戴尔占两个位置。缪尔赛思提供转职球，给维什戴尔配叙拉古正装补六叙。未凑齐装备时用伺夜过渡，别过早拆掉叠层队。',
+ kit:['维什戴尔 变形同构体','维什戴尔 叙拉古正装','贝洛内 迅捷作战粮','斥罪 不退者之盾'],promote:['维什戴尔','荒芜拉普兰德','贝洛内']
+ }
+].map(b=>({...b,carry:'维什戴尔',carryTier:6})))
 const findOp=n=>db.find(a=>a.name===n)
 function conflict(b){return [...b.bonds.filter(n=>state.off.includes(n)),...new Set([...b.mid,...b.late].filter(n=>banned(findOp(n))))]}
-function guides(index=16){
+function guides(index=wisadelStart){
  if(index<0)index=0
  let b=routes[index],bad=conflict(b)
  show(b.model?'按当前特质推演':'12.2 更新后 · 阵容推荐',`<div class="flex line"><select aria-label="切换阵容" onchange="guides(Number(this.value))">${routes.map((x,i)=>`<option value="${i}" ${i===index?'selected':''}>${x.title}${x.model?' · 推演':''}${conflict(x).length?' · 有禁选':''}</option>`).join('')}</select></div>
  <div class="tags line">${b.bonds.map(n=>`<button class="${state.off.includes(n)?'blocked':''}" onclick="modal.close();browse('${n}')"><img src="icons/covenants/${n}.png">${n}</button>`).join('')}</div>
  ${bad.length?'<p class="red">本局冲突 · '+bad.join('、')+'。导入会跳过禁用干员，缺席盟约不计数。</p>':''}
- <p>${b.tip}</p>${b.model?`<small>依据规程 V3_1_1 干员特质推演，未找到更新后可核实的同流派实战。建议精锐：${b.promote.join('、')}</small>`:b.date?`<p><a href="https://www.bilibili.com/video/${b.video}/" target="_blank" rel="noopener">B 站 · ${b.author} ↗</a>　2026.${b.date} · <a href="https://squad-pool.com/arknights-pacts?lu=${b.ref}&v=l" target="_blank" rel="noopener">SquadPool 图文整理 ↗</a></p><small>${b.variant?"衍生配队，视频仅作基础打法参考。":""}日期据图文整理。名单及装备按单人单卡改编，后期预设精锐：${b.promote.join('、')}。${b.carry?'导入后期自动携带Ⅴ阶莫菲丝，已有阶次优先。':''}</small><p class="red" id="guideError"></p>`:`<p><a href="https://www.skland.com/article?id=6541415" target="_blank" rel="noopener">森空岛 · 柠檬味的小小猪 ↗</a>　2026-12-05 · 167 条评论</p><small>后期按原帖推荐的 8 人编队。中期为二本过渡示例，节奏、精锐和配装为规划器建议。狙击镜需要攻击至少 3 格外的目标。</small>`}
+ <p>${b.tip}</p>${b.model?`<small>依据规程 V3_1_1 干员特质推演，未找到更新后可核实的同流派实战。建议精锐：${b.promote.join('、')}</small>`:b.date?`<p><a href="https://www.bilibili.com/video/${b.video}/" target="_blank" rel="noopener">B 站 · ${b.author} ↗</a>　2026.${b.date} · <a href="https://squad-pool.com/arknights-pacts?lu=${b.ref}&v=l" target="_blank" rel="noopener">SquadPool 图文整理 ↗</a></p><small>${b.variant?"衍生配队，视频仅作基础打法参考。":""}日期据图文整理。名单及装备按单人单卡改编，后期预设精锐：${b.promote.join('、')}。${b.carry?'导入后期自动携带'+roman[b.carryTier||5]+'阶'+b.carry+'，已有阶次优先。':''}</small><p class="red" id="guideError"></p>`:`<p><a href="https://www.skland.com/article?id=6541415" target="_blank" rel="noopener">森空岛 · 柠檬味的小小猪 ↗</a>　2026-12-05 · 167 条评论</p><small>后期按原帖推荐的 8 人编队。中期为二本过渡示例，节奏、精锐和配装为规划器建议。狙击镜需要攻击至少 3 格外的目标。</small>`}
  ${['mid','late'].map((k,j)=>`<div class="flex"><h3>${j?'后期成型':'中期叠层'}</h3><i></i><button class="primary" onclick="importTeam(${index},'${k}')">导入${j?'后期':'中期'}</button></div><div class="faces">${b[k].map(n=>`<span class="${banned(findOp(n))?'red':''}"><img src="${asset(findOp(n).iconPath)}">${n}</span>`).join('')}</div>`).join('')}
  <p>后期配装建议 · ${b.kit.join('，')}</p><small>参考社区攻略改编，目标盟约不保证全部激活。导入替换在场阵容和装备，保留禁选及助战，原小队自动备份到方案库。</small>`)
 }
@@ -830,13 +865,14 @@ function importTeam(i,k){
  let b=routes[i],team=b[k].map(findOp).filter(a=>!banned(a)).map(a=>a.id)
  if(!team.length){$('modal').querySelector('p.red').textContent='此阶段所有干员均被禁用，无法导入。';return}
  const reserveId=b.carry&&findOp(b.carry).id
+ const carryTier=b.carryTier||5
  const add=reserveId!=null&&team.includes(reserveId)&&!state.support[reserveId]
- if(add&&Object.keys(state.support).filter(x=>db[x].selfSelected&&state.support[x]===5).length>=2){
-  $('guideError').textContent='Ⅴ 阶自选已满，请先在我的助战中选择莫菲丝或腾出一个位置。原队伍未变。'
+ if(add&&Object.keys(state.support).filter(x=>db[x].selfSelected&&state.support[x]===carryTier).length>=2){
+  $('guideError').textContent =roman[carryTier]+' 阶自选已满，请先在我的助战中选择'+b.carry+'或腾出一个位置。原队伍未变。'
   $('guideError').scrollIntoView({block:'center'});return
  }
  if(state.team.length)saved.unshift({name:'导入前 · '+new Date().toLocaleTimeString(),data:structuredClone(state)})
- if(add)state.support[reserveId]=5
+ if(add)state.support[reserveId]=carryTier
  state.team=team;state.gear={};state.elite=k==='late'?(b.promote||[]).map(n=>findOp(n).id).filter(id=>team.includes(id)):[];state.guide=i;state.guideRevision=2
  if(k==='late')for(let line of b.kit){
   let [n,item]=line.split(' '),id=findOp(n).id
